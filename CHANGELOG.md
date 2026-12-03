@@ -2,6 +2,12 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.6.49] - 2026-12-03
+
+### Fixed
+
+- Remove the two dividers the File menu left behind when no Markdown file was open and the export submenu was hidden
+
 ## [1.6.48] - 2026-11-16
 
 ### Changed

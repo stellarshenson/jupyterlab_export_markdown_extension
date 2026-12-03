@@ -837,13 +837,26 @@ const plugin: JupyterFrontEndPlugin<void> = {
     exportMenu.addItem({ command: CommandIDs.exportDocx });
     exportMenu.addItem({ command: CommandIDs.exportHtml });
 
-    // Add submenu to File menu (rank 5 = near Save/Export section)
-    mainMenu.fileMenu.addGroup([{ type: 'submenu', submenu: exportMenu }], 5);
+    // Add submenu to File menu (rank 5 = near Save/Export section). The
+    // disposable also removes the separators addGroup inserts around it.
+    type MenuGroupHandle = ReturnType<typeof mainMenu.fileMenu.addGroup>;
+    let exportGroup: MenuGroupHandle | null = null;
 
     // Update submenu visibility when current widget changes
     const updateMenuVisibility = () => {
       const visible = isMarkdownOpen();
-      exportMenu.title.className = visible ? '' : 'lm-mod-hidden';
+      const groupShown = !!exportGroup && !exportGroup.isDisposed;
+      if (visible === groupShown) {
+        return;
+      }
+      if (visible) {
+        exportGroup = mainMenu.fileMenu.addGroup(
+          [{ type: 'submenu', submenu: exportMenu }],
+          5
+        );
+      } else {
+        exportGroup?.dispose();
+      }
     };
 
     // Connect to shell's currentChanged signal
